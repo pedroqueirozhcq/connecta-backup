@@ -1,0 +1,170 @@
+
+{
+  "entities": {
+    "UserProfile": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "UserProfile",
+      "type": "object",
+      "description": "Represents a user within the CONNECTA system, storing their profile details, role, and assigned team.",
+      "properties": {
+        "id": { "type": "string" },
+        "username": { "type": "string" },
+        "fullName": { "type": "string" },
+        "email": { "type": "string", "format": "email" },
+        "phone": { "type": "string" },
+        "profileType": { "type": "string" },
+        "jobTitle": { "type": "string" },
+        "team": {
+          "type": "string",
+          "enum": ["Equipe da Comunicação", "Equipe do Externo"]
+        },
+        "profilePictureUrl": { "type": "string", "format": "uri" },
+        "coins": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "username", "fullName", "email", "profileType", "createdAt", "updatedAt"]
+    },
+    "Mission": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Mission",
+      "type": "object",
+      "description": "The base template for a mission created by an admin.",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "reward": { "type": "number" },
+        "urgency": { "type": "string" },
+        "targetType": { "type": "string", "enum": ["all", "team", "user"] },
+        "targetValue": { "type": "string" },
+        "createdBy": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "title", "description", "reward", "targetType", "createdAt", "updatedAt"]
+    },
+    "MissionAssignment": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "MissionAssignment",
+      "type": "object",
+      "description": "An individual instance of a mission assigned to a specific user.",
+      "properties": {
+        "id": { "type": "string" },
+        "missionId": { "type": "string" },
+        "missionTitle": { "type": "string" },
+        "missionDescription": { "type": "string" },
+        "reward": { "type": "number" },
+        "urgency": { "type": "string" },
+        "recipientUserId": { "type": "string" },
+        "recipientName": { "type": "string" },
+        "recipientRole": { "type": "string" },
+        "recipientTeam": { "type": "string" },
+        "status": { "type": "string" },
+        "reportText": { "type": "string" },
+        "attachmentUrl": { "type": "string" },
+        "attachmentName": { "type": "string" },
+        "rating": { "type": "number" },
+        "coordinatorFeedback": { "type": "string" },
+        "submittedAt": { "type": "string", "format": "date-time" },
+        "reviewedAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "missionId", "recipientUserId", "status", "createdAt", "updatedAt"]
+    },
+    "Reward": {
+      "title": "Reward",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "cost": { "type": "number" },
+        "target": { "type": "string" },
+        "description": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "title", "cost", "target"]
+    },
+    "RewardRequest": {
+      "title": "RewardRequest",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "userId": { "type": "string" },
+        "userName": { "type": "string" },
+        "userRole": { "type": "string" },
+        "rewardId": { "type": "string" },
+        "rewardName": { "type": "string" },
+        "rewardCost": { "type": "number" },
+        "status": { "type": "string", "enum": ["pendente", "aprovado", "recusado"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "rewardId", "status", "createdAt"]
+    },
+    "Warning": {
+      "title": "Warning",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "senderId": { "type": "string" },
+        "receiverId": { "type": "string" },
+        "text": { "type": "string" },
+        "status": { "type": "string", "enum": ["enviada", "recebida", "lida"] },
+        "type": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "senderId", "receiverId", "text", "status", "createdAt"]
+    },
+    "GlobalMessage": {
+      "title": "GlobalMessage",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "content": { "type": "string" },
+        "targetType": { "type": "string", "enum": ["all", "role", "team", "user"] },
+        "targetValue": { "type": "string" },
+        "senderId": { "type": "string" },
+        "senderName": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "title", "content", "targetType", "createdAt"]
+    }
+  },
+  "auth": {
+    "providers": ["password", "anonymous"]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/userProfiles/{userId}",
+        "definition": { "entityName": "UserProfile", "schema": { "$ref": "#/backend/entities/UserProfile" } }
+      },
+      {
+        "path": "/missions/{missionId}",
+        "definition": { "entityName": "Mission", "schema": { "$ref": "#/backend/entities/Mission" } }
+      },
+      {
+        "path": "/missionAssignments/{assignmentId}",
+        "definition": { "entityName": "MissionAssignment", "schema": { "$ref": "#/backend/entities/MissionAssignment" } }
+      },
+      {
+        "path": "/rewards/{rewardId}",
+        "definition": { "entityName": "Reward", "schema": { "$ref": "#/backend/entities/Reward" } }
+      },
+      {
+        "path": "/rewardRequests/{requestId}",
+        "definition": { "entityName": "RewardRequest", "schema": { "$ref": "#/backend/entities/RewardRequest" } }
+      },
+      {
+        "path": "/warnings/{warningId}",
+        "definition": { "entityName": "Warning", "schema": { "$ref": "#/backend/entities/Warning" } }
+      },
+      {
+        "path": "/globalMessages/{msgId}",
+        "definition": { "entityName": "GlobalMessage", "schema": { "$ref": "#/backend/entities/GlobalMessage" } }
+      }
+    ]
+  }
+}

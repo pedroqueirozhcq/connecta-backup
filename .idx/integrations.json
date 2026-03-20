@@ -1,0 +1,8 @@
+{
+  "firebase_hosting": {
+    "deploymentHostingUrl": "https://studio-6460757963-3223d.web.app"
+  },
+  "cloud_run_deploy": {},
+  "gemini_api": {},
+  "secrets_manager": {}
+}

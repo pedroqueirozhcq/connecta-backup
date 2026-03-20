@@ -1,0 +1,125 @@
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 222 47% 7%;
+    --foreground: 210 40% 98%;
+    
+    --card: 222 47% 10%;
+    --card-foreground: 210 40% 98%;
+    
+    --popover: 222 47% 7%;
+    --popover-foreground: 210 40% 98%;
+    
+    --primary: 263 83% 58%;
+    --primary-foreground: 0 0% 100%;
+    
+    --secondary: 222 47% 15%;
+    --secondary-foreground: 210 40% 98%;
+    
+    --muted: 222 47% 15%;
+    --muted-foreground: 215 20% 65%;
+    
+    --accent: 199 89% 48%;
+    --accent-foreground: 0 0% 100%;
+    
+    --success: 142 71% 45%;
+    
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 210 40% 98%;
+
+    --border: 222 47% 18%;
+    --input: 222 47% 18%;
+    --ring: 263 83% 58%;
+    --radius: 1.25rem;
+    
+    --sidebar-background: 222 47% 5%;
+    --sidebar-foreground: 210 40% 98%;
+    --sidebar-primary: 263 83% 58%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 222 47% 10%;
+    --sidebar-accent-foreground: 263 83% 58%;
+    --sidebar-border: 222 47% 12%;
+    --sidebar-ring: 263 83% 58%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+    box-sizing: border-border;
+  }
+  body {
+    @apply bg-background text-foreground antialiased;
+    overflow-x: hidden;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+}
+
+.font-headline {
+  @apply font-sans font-extrabold tracking-tight;
+}
+
+.bg-logo-gradient {
+  background: linear-gradient(135deg, #7C3AED 0%, #A855F7 50%, #EC4899 100%);
+}
+
+.text-logo-gradient {
+  background: linear-gradient(135deg, #7C3AED 0%, #A855F7 50%, #EC4899 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.neon-glow-primary {
+  box-shadow: 0 0 20px -2px rgba(124, 58, 237, 0.4);
+}
+
+.neon-glow-accent {
+  box-shadow: 0 0 20px -2px rgba(56, 189, 248, 0.4);
+}
+
+.neon-glow-success {
+  box-shadow: 0 0 20px -2px rgba(34, 197, 94, 0.4);
+}
+
+.glass-card {
+  @apply bg-card/60 backdrop-blur-2xl border border-white/10;
+}
+
+.transition-performance {
+  @apply transition-all duration-300 ease-out;
+}
+
+.sidebar-item-active {
+  background: linear-gradient(90deg, rgba(124, 58, 237, 0.1) 0%, rgba(236, 72, 153, 0.05) 100%);
+  border-left: 3px solid #7C3AED;
+  box-shadow: -10px 0 20px -10px rgba(124, 58, 237, 0.5);
+}
+
+.custom-scrollbar::-webkit-scrollbar {
+  width: 6px;
+}
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 10px;
+}
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+/* Mobile Adjustments */
+@media (max-width: 640px) {
+  .sidebar-item-active {
+    border-left-width: 4px;
+  }
+  .glass-card {
+    @apply p-4;
+  }
+}

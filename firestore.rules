@@ -1,0 +1,137 @@
+
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // --- FUNÇÕES DE AUXÍLIO (HELPERS) ---
+    
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isAuthenticated() && (
+        exists(/databases/$(database)/documents/roles_admin/$(request.auth.uid)) ||
+        get(/databases/$(database)/documents/userProfiles/$(request.auth.uid)).data.profileType == 'Admin'
+      );
+    }
+
+    function isCoordinator() {
+      return isAuthenticated() && (
+        exists(/databases/$(database)/documents/roles_coordinator/$(request.auth.uid)) ||
+        get(/databases/$(database)/documents/userProfiles/$(request.auth.uid)).data.profileType == 'Coordinator'
+      );
+    }
+
+    function isLeader() {
+      return isAuthenticated() && (
+        exists(/databases/$(database)/documents/roles_leader/$(request.auth.uid)) ||
+        get(/databases/$(database)/documents/userProfiles/$(request.auth.uid)).data.profileType == 'Leader'
+      );
+    }
+
+    function getProfile(uid) {
+      return get(/databases/$(database)/documents/userProfiles/$(uid)).data;
+    }
+
+    // --- REGRAS DE IDENTIDADE E ACESSO INICIAL ---
+
+    match /userProfiles/{userId} {
+      // Permite ler o próprio perfil ou listar para busca de e-mail (necessário no login)
+      allow read, list: if isAuthenticated();
+      // Permite criar o próprio perfil no primeiro login ou Admin criar
+      allow create: if isOwner(userId) || isAdmin();
+      // Permite atualizar o próprio perfil ou Admin atualizar
+      allow update: if isOwner(userId) || isAdmin();
+      allow delete: if isAdmin();
+    }
+
+    // Tabelas de lookup de roles (Essenciais para o login e checagem de permissão)
+    match /roles_admin/{userId} { 
+      allow read: if isAuthenticated();
+      allow write: if isOwner(userId) || isAdmin();
+    }
+    match /roles_coordinator/{userId} { 
+      allow read: if isAuthenticated();
+      allow write: if isOwner(userId) || isAdmin();
+    }
+    match /roles_leader/{userId} { 
+      allow read: if isAuthenticated();
+      allow write: if isOwner(userId) || isAdmin();
+    }
+
+    // --- REGRAS DE CHAT (PRESERVADAS) ---
+
+    match /chats/{chatId} {
+      allow read, update: if isAuthenticated() && request.auth.uid in resource.data.participants;
+      allow create: if isAuthenticated() && request.auth.uid in request.resource.data.participants;
+
+      match /messages/{messageId} {
+        allow read, create: if isAuthenticated() && request.auth.uid in get(/databases/$(database)/documents/chats/$(chatId)).data.participants;
+      }
+    }
+
+    match /warnings/{warningId} {
+      allow read: if isAuthenticated() && (isAdmin() || resource.data.receiverId == request.auth.uid || resource.data.senderId == request.auth.uid);
+      allow create: if isAuthenticated() && (isAdmin() || isCoordinator());
+      allow update, delete: if isAdmin();
+    }
+
+    // --- OUTRAS COLEÇÕES ---
+
+    match /missions/{missionId} {
+      allow read: if isAuthenticated();
+      allow write: if isAdmin();
+    }
+
+    match /missionAssignments/{assignmentId} {
+      allow read: if isAuthenticated() && (
+        isAdmin() || 
+        resource.data.recipientUserId == request.auth.uid || 
+        (isCoordinator() && resource.data.recipientTeam == getProfile(request.auth.uid).team)
+      );
+      allow create: if isAdmin();
+      allow update: if isAdmin()
+        || (isOwner(resource.data.recipientUserId))
+        || (isCoordinator() && resource.data.recipientTeam == getProfile(request.auth.uid).team);
+      allow delete: if isAdmin();
+    }
+
+    match /globalMessages/{msgId} {
+      allow read: if isAuthenticated();
+      allow write: if isAdmin();
+    }
+
+    match /rewards/{rewardId} {
+      allow read: if isAuthenticated();
+      allow write: if isAdmin();
+    }
+
+    match /rewardRequests/{requestId} {
+      allow create: if isAuthenticated() && request.resource.data.userId == request.auth.uid;
+      allow read: if isAdmin() || isOwner(resource.data.userId);
+      allow update, delete: if isAdmin();
+    }
+
+    match /analytics/{docId} {
+      allow read: if isAuthenticated();
+      allow write: if isAdmin();
+    }
+
+    match /auditEvents/{eventId} {
+      allow read, write: if isAdmin();
+    }
+
+    match /users/{userId}/fcmTokens/{tokenId} {
+      allow read, write: if isOwner(userId);
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
